@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0d15" />
+  <title>Ritme · Timer Pomodoro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="./src/index.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="./assets/8c851cf2c82e60fc.svg" width="16" height="19" alt="" />
+        </div>
+        <span class="brand-name">ritme.</span>
+        <span class="brand-tag">POMODORO</span>
+      </div>
+
+      <button id="open-settings" class="btn-settings" type="button" aria-label="Pengaturan" aria-haspopup="dialog" aria-controls="settings-dialog">
+        <picture aria-hidden="true" class="icon-slot">
+          <source media="(min-width: 56rem)" srcset="./assets/3975dfd134d0bab9.svg" width="14" height="14" />
+          <img src="./assets/9f581b575abbc0dc.svg" width="16" height="16" alt="" />
+        </picture>
+        <span class="btn-settings-label">Pengaturan</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell main-content">
+    <section class="intro" aria-label="Pengantar">
+      <p class="eyebrow">
+        <span class="eyebrow-bar" aria-hidden="true"></span>
+        <span>RUANG FOKUS</span>
+      </p>
+      <h1 class="hero-title">Fokus satu hal dulu.</h1>
+      <p class="hero-subtitle">Atur waktumu dan kerjakan satu tugas dalam setiap sesi.</p>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card timer-card" aria-labelledby="timer-title">
+        <div class="timer-topbar">
+          <h2 id="timer-title" class="section-mono-label">TIMER POMODORO</h2>
+          <p id="status-pill" class="status-pill" role="status" aria-live="polite">
+            <img id="status-dot" src="./assets/1e9eea8c5f0b2987.svg" width="6" height="6" alt="" />
+            <span id="status">Sedang berjalan</span>
+          </p>
+        </div>
+
+        <div id="modes" class="mode-switch" role="group" aria-label="Mode timer"></div>
+
+        <div class="dial-stage">
+          <div id="dial-art" class="dial-art" aria-hidden="true"></div>
+          <div class="dial-readout">
+            <p id="session" class="dial-session">SESI 02 / 04</p>
+            <time id="clock" class="dial-clock" role="timer" aria-live="off" datetime="PT1122S">18:42</time>
+            <p id="duration" class="dial-duration">dari 25 menit</p>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button id="reset" class="btn-secondary-icon" type="button" aria-label="Atur ulang timer" title="Atur ulang timer">
+            <img src="./assets/14bfb48e1cd3e41d.svg" width="14" height="14" alt="" aria-hidden="true" />
+          </button>
+
+          <button id="toggle" class="btn-primary" type="button" aria-pressed="true">
+            <span class="btn-primary-icon" aria-hidden="true">
+              <img id="pause-icon" src="./assets/d822219daff6964d.svg" width="7" height="12" alt="" />
+              <img id="play-icon" class="hidden" src="./assets/a5f22f95da7346ae.svg" width="5" height="8" alt="" />
+            </span>
+            <span id="toggle-label">Jeda timer</span>
+          </button>
+
+          <button id="skip" class="btn-secondary-icon" type="button" aria-label="Lewati sesi" title="Lewati sesi">
+            <img src="./assets/73a19c830ffc7389.svg" width="11" height="11" alt="" aria-hidden="true" />
+          </button>
+        </div>
+
+        <p class="focus-line">
+          <picture aria-hidden="true" class="icon-slot">
+            <source media="(min-width: 56rem)" srcset="./assets/e90692847eff1a67.svg" width="11" height="11" />
+            <img src="./assets/c39ecfacc925ef39.svg" width="10" height="10" alt="" />
+          </picture>
+          <span id="focus-task">Fokus: Susun wireframe beranda</span>
+        </p>
+      </section>
+
+      <aside class="sidebar" aria-label="Tugas dan progres">
+        <section class="card panel-card" aria-labelledby="tasks-title">
+          <header class="card-header">
+            <div class="section-icon" aria-hidden="true">
+              <img src="./assets/c09fd5c06ab71158.svg" width="14" height="11" alt="" />
+            </div>
+            <div class="card-heading">
+              <h2 id="tasks-title" class="card-title">Daftar tugas</h2>
+              <p id="task-count" class="card-subtitle" aria-live="polite">1 dari 3 selesai</p>
+            </div>
+            <button id="open-task" class="btn-add" type="button" aria-haspopup="dialog" aria-controls="task-dialog">
+              <img src="./assets/cdde7fb5fbeff9a0.svg" width="10" height="10" alt="" aria-hidden="true" />
+              <span>Tambah</span>
+            </button>
+          </header>
+
+          <ul id="tasks" class="task-list"></ul>
+          <div id="tasks-empty" class="empty-state hidden" role="status">
+            <p class="empty-title">Belum ada tugas di daftar ini.</p>
+            <p class="empty-desc">Tambahkan satu tugas agar sesi fokus punya tujuan yang jelas.</p>
+            <button id="empty-add-task" class="btn-add empty-cta" type="button">
+              <img src="./assets/cdde7fb5fbeff9a0.svg" width="10" height="10" alt="" aria-hidden="true" />
+              <span>Tambah tugas pertama</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card panel-card progress-card" aria-labelledby="progress-title">
+          <header class="card-header">
+            <div class="section-icon" aria-hidden="true">
+              <img src="./assets/b5eaff3084a4931f.svg" width="14" height="13" alt="" />
+            </div>
+            <div class="card-heading">
+              <h2 id="progress-title" class="card-title">Progres hari ini</h2>
+              <p id="goal-label" class="card-subtitle">Target: 4 sesi fokus</p>
+            </div>
+          </header>
+
+          <dl class="stats-grid">
+            <div class="stat-tile">
+              <dt class="sr-only">Sesi selesai</dt>
+              <dd id="completed" class="stat-value">01</dd>
+              <dd class="stat-label" aria-hidden="true">Sesi selesai</dd>
+            </div>
+            <div class="stat-tile">
+              <dt class="sr-only">Menit fokus</dt>
+              <dd id="minutes" class="stat-value">25</dd>
+              <dd class="stat-label" aria-hidden="true">Menit fokus</dd>
+            </div>
+          </dl>
+
+          <div class="progress-meter">
+            <div id="segments" class="segment-bar" role="progressbar" aria-label="Target harian" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"></div>
+            <div class="progress-meta">
+              <span class="progress-meta-label">Target harian</span>
+              <span id="percentage" class="progress-meta-value">25%</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-copy">Ritme · Timer Pomodoro</p>
+      <p class="footer-shortcut">
+        <kbd class="kbd-key">Spasi</kbd>
+        <span>untuk mulai atau jeda</span>
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-title">
+    <form id="settings-form" class="modal-form" novalidate>
+      <h2 id="settings-title" class="modal-title">Pengaturan</h2>
+      <p class="modal-desc">Sesuaikan durasi timer dan target fokus. Perubahan durasi mode aktif akan mengatur ulang timer.</p>
+      <div id="settings-fields" class="settings-grid"></div>
+      <p id="settings-error" class="form-error hidden" role="alert"></p>
+      <p class="modal-note">Tugas, pengaturan, dan progres hanya tersimpan selama halaman ini terbuka.</p>
+      <div class="modal-actions">
+        <button type="button" data-close class="btn-ghost">Batal</button>
+        <button type="submit" class="btn-modal-primary">Simpan pengaturan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="task-dialog" class="modal" aria-labelledby="new-task-title">
+    <form id="task-form" class="modal-form" novalidate>
+      <h2 id="new-task-title" class="modal-title">Tambah tugas</h2>
+      <label class="field-group" for="task-name">
+        <span class="field-label">Nama tugas</span>
+        <input id="task-name" class="field-input" type="text" required maxlength="100" autocomplete="off" placeholder="Contoh: Baca satu bab" />
+      </label>
+      <label class="field-group" for="task-estimate">
+        <span class="field-label">Perkiraan jumlah sesi</span>
+        <input id="task-estimate" class="field-input" type="number" required min="1" max="24" value="1" />
+      </label>
+      <p id="task-error" class="form-error hidden" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" data-close class="btn-ghost">Batal</button>
+        <button type="submit" class="btn-modal-primary">Tambah tugas</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script defer src="./src/pomodoro.js"></script>
+</body>
+
+</html>

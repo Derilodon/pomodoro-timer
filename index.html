@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f0d15" />
+  <meta name="theme-color" content="#eef5fc" />
   <title>Ritme · Timer Pomodoro</title>
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('ritme.theme');
+        var saved = localStorage.getItem('ritme.theme.v2');
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.dataset.theme = saved;
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', saved === 'light' ? '#f4f8ff' : '#0f0d15');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#eef5fc' : '#131c28');
         }
       } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./src/index.css" />
 </head>
 
@@ -32,23 +32,33 @@
           <img src="./assets/8c851cf2c82e60fc.svg" width="16" height="19" alt="" />
         </div>
         <span class="brand-name">ritme.</span>
-        <span class="brand-tag">POMODORO</span>
       </div>
 
+      <nav class="view-nav" aria-label="Tampilan utama">
+        <div class="view-tabs" role="tablist" aria-label="Pilih tampilan">
+          <button id="tab-timer" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-timer">
+            Timer
+          </button>
+          <button id="tab-dashboard" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-dashboard" tabindex="-1">
+            Dashboard
+          </button>
+        </div>
+      </nav>
+
       <div class="header-actions">
-        <button id="theme-toggle" class="btn-header" type="button" aria-pressed="false" aria-label="Aktifkan mode terang">
-          <svg class="theme-icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
+        <button id="theme-toggle" class="btn-neu btn-header" type="button" aria-pressed="false" aria-label="Aktifkan mode gelap">
           <svg class="theme-icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          <span id="theme-label" class="btn-header-label">Mode terang</span>
+          <svg class="theme-icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41-1.41M19.07 4.93l1.41-1.41" />
+          </svg>
+          <span id="theme-label" class="btn-header-label">Mode gelap</span>
         </button>
 
-        <button id="open-settings" class="btn-header" type="button" aria-label="Pengaturan" aria-haspopup="dialog" aria-controls="settings-dialog">
-          <picture aria-hidden="true" class="icon-slot theme-invert-icon">
+        <button id="open-settings" class="btn-neu btn-header" type="button" aria-label="Pengaturan" aria-haspopup="dialog" aria-controls="settings-dialog">
+          <picture aria-hidden="true" class="icon-slot icon-primary-tint">
             <source media="(min-width: 56rem)" srcset="./assets/3975dfd134d0bab9.svg" width="14" height="14" />
             <img src="./assets/9f581b575abbc0dc.svg" width="16" height="16" alt="" />
           </picture>
@@ -59,62 +69,69 @@
   </header>
 
   <main class="shell main-content">
-    <section class="intro" aria-label="Pengantar">
-      <p class="eyebrow">
-        <span class="eyebrow-bar" aria-hidden="true"></span>
-        <span>RUANG FOKUS</span>
-      </p>
-      <h1 class="hero-title">Fokus satu hal dulu.</h1>
-      <p class="hero-subtitle">Atur waktumu dan jaga ritme fokus dalam setiap sesi.</p>
-    </section>
+    <section id="panel-timer" class="view-panel timer-view" role="tabpanel" aria-labelledby="tab-timer">
+      <div class="timer-intro">
+        <h1 class="hero-title">Fokus satu hal dulu.</h1>
+        <p class="hero-subtitle">Pilih durasi dan mulai sesi dengan tenang.</p>
+      </div>
 
-    <div class="workspace-grid">
-      <section class="card timer-card" aria-labelledby="timer-title">
+      <section class="card timer-card" aria-label="Timer Pomodoro">
         <div class="timer-topbar">
-          <h2 id="timer-title" class="section-mono-label">TIMER POMODORO</h2>
-          <p id="status-pill" class="status-pill" role="status" aria-live="polite">
-            <img id="status-dot" class="accent-icon" src="./assets/1e9eea8c5f0b2987.svg" width="6" height="6" alt="" />
+          <span id="session" class="dial-session">SESI 01 / 04</span>
+          <p id="status-pill" class="status-pill is-paused" role="status" aria-live="polite">
+            <img id="status-dot" class="icon-accent-tint" src="./assets/1e9eea8c5f0b2987.svg" width="6" height="6" alt="" />
             <span id="status">Siap dimulai</span>
           </p>
         </div>
 
         <div id="modes" class="mode-switch" role="group" aria-label="Mode timer"></div>
 
-        <div class="dial-stage">
+        <div class="dial-wrap">
           <div id="dial-art" class="dial-art" aria-hidden="true"></div>
           <div class="dial-readout">
-            <p id="session" class="dial-session">SESI 01 / 04</p>
             <time id="clock" class="dial-clock" role="timer" aria-live="off" datetime="PT1500S">25:00</time>
             <p id="duration" class="dial-duration">dari 25 menit</p>
           </div>
         </div>
 
         <div class="timer-controls">
-          <button id="reset" class="btn-secondary-icon" type="button" aria-label="Atur ulang timer" title="Atur ulang timer">
-            <img class="muted-icon" src="./assets/14bfb48e1cd3e41d.svg" width="14" height="14" alt="" aria-hidden="true" />
+          <button id="reset" class="btn-neu btn-secondary-icon" type="button" aria-label="Atur ulang timer" title="Atur ulang timer">
+            <img class="icon-muted-tint" src="./assets/14bfb48e1cd3e41d.svg" width="14" height="14" alt="" aria-hidden="true" />
           </button>
 
           <button id="toggle" class="btn-primary" type="button" aria-pressed="false">
             <span class="btn-primary-icon" aria-hidden="true">
               <img id="pause-icon" class="hidden" src="./assets/d822219daff6964d.svg" width="7" height="12" alt="" />
-              <img id="play-icon" class="play-icon-dark" src="./assets/a5f22f95da7346ae.svg" width="5" height="8" alt="" />
+              <img id="play-icon" class="icon-play-dark" src="./assets/a5f22f95da7346ae.svg" width="5" height="8" alt="" />
             </span>
             <span id="toggle-label">Mulai timer</span>
           </button>
 
-          <button id="skip" class="btn-secondary-icon" type="button" aria-label="Lewati ke mode berikutnya" title="Lewati ke mode berikutnya">
-            <img class="muted-icon" src="./assets/73a19c830ffc7389.svg" width="11" height="11" alt="" aria-hidden="true" />
+          <button id="skip" class="btn-neu btn-secondary-icon" type="button" aria-label="Lewati ke mode berikutnya" title="Lewati ke mode berikutnya">
+            <img class="icon-muted-tint" src="./assets/73a19c830ffc7389.svg" width="11" height="11" alt="" aria-hidden="true" />
           </button>
         </div>
 
-        <p id="timer-hint" class="timer-hint">Sesi fokus yang selesai otomatis tercatat ke riwayat harian.</p>
+        <p id="timer-hint" class="timer-hint">Sesi fokus yang selesai tercatat otomatis di Dashboard.</p>
       </section>
+    </section>
 
-      <aside class="sidebar" aria-label="Progres dan riwayat fokus">
-        <section class="card panel-card progress-card" aria-labelledby="progress-title">
+    <section id="panel-dashboard" class="view-panel dashboard-view hidden" role="tabpanel" aria-labelledby="tab-dashboard">
+      <div class="dashboard-intro">
+        <div>
+          <h1 class="hero-title">Dashboard fokus</h1>
+          <p class="hero-subtitle">Ringkasan progres hari ini dan riwayat sesi fokus per hari.</p>
+        </div>
+        <button id="back-to-timer" class="btn-neu btn-cta-inline" type="button">
+          Kembali ke timer
+        </button>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card panel-card" aria-labelledby="progress-title">
           <header class="card-header">
             <div class="section-icon" aria-hidden="true">
-              <img class="accent-icon" src="./assets/b5eaff3084a4931f.svg" width="14" height="13" alt="" />
+              <img class="icon-accent-tint" src="./assets/b5eaff3084a4931f.svg" width="14" height="13" alt="" />
             </div>
             <div class="card-heading">
               <h2 id="progress-title" class="card-title">Progres hari ini</h2>
@@ -144,7 +161,47 @@
           </div>
         </section>
 
-        <section class="card panel-card history-card" aria-labelledby="history-title">
+        <section class="card panel-card" aria-labelledby="summary-title">
+          <header class="card-header">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="section-svg-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="M7 16v-4" />
+                <path d="M12 16V8" />
+                <path d="M17 16v-6" />
+              </svg>
+            </div>
+            <div class="card-heading">
+              <h2 id="summary-title" class="card-title">Ringkasan total</h2>
+              <p id="total-days-label" class="card-subtitle">0 hari aktif tercatat</p>
+            </div>
+          </header>
+
+          <dl class="stats-grid">
+            <div class="stat-tile">
+              <dt class="sr-only">Total semua sesi fokus</dt>
+              <dd id="total-sessions" class="stat-value">00</dd>
+              <dd class="stat-label" aria-hidden="true">Total sesi</dd>
+            </div>
+            <div class="stat-tile">
+              <dt class="sr-only">Total semua waktu fokus</dt>
+              <dd id="total-minutes" class="stat-value">0 mnt</dd>
+              <dd class="stat-label" aria-hidden="true">Total waktu</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card panel-card span-full" aria-labelledby="chart-title">
+          <header class="card-header">
+            <div class="card-heading">
+              <h2 id="chart-title" class="card-title">Menit fokus 7 hari terakhir</h2>
+              <p id="chart-subtitle" class="card-subtitle">Belum ada sesi fokus tercatat dalam 7 hari terakhir.</p>
+            </div>
+          </header>
+          <div id="weekly-chart" class="weekly-chart" role="img" aria-label="Grafik menit fokus selama 7 hari terakhir"></div>
+        </section>
+
+        <section class="card panel-card span-full" aria-labelledby="history-title">
           <header class="card-header">
             <div class="section-icon" aria-hidden="true">
               <svg class="section-svg-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -172,17 +229,17 @@
 
           <ul id="history-list" class="history-list hidden"></ul>
 
-          <button id="history-toggle" class="btn-expand hidden" type="button" aria-expanded="false">
+          <button id="history-toggle" class="btn-neu btn-expand hidden" type="button" aria-expanded="false">
             Lihat semua
           </button>
 
           <div id="history-empty" class="empty-state" role="status">
             <p class="empty-title">Belum ada riwayat fokus.</p>
-            <p class="empty-desc">Selesaikan satu sesi fokus agar jumlah sesi dan total waktu fokus tercatat per hari.</p>
+            <p class="empty-desc">Selesaikan satu sesi fokus di tab Timer agar jumlah sesi dan total waktu fokus tercatat per hari.</p>
           </div>
         </section>
-      </aside>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -204,7 +261,7 @@
       <p class="modal-note">Pengaturan, tema, dan riwayat harian tersimpan secara lokal di browser ini.</p>
       <div class="modal-actions">
         <button type="button" data-close class="btn-ghost">Batal</button>
-        <button type="submit" class="btn-modal-primary">Simpan pengaturan</button>
+        <button type="submit" class="btn-primary btn-modal-submit">Simpan pengaturan</button>
       </div>
     </form>
   </dialog>

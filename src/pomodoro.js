@@ -1,5 +1,5 @@
 const STORAGE_KEYS = {
-  theme: 'ritme.theme',
+  theme: 'ritme.theme.v2',
   settings: 'ritme.settings',
   history: 'ritme.history',
 };
@@ -109,6 +109,10 @@ function formatDayHeading(dateKey) {
   }).format(date);
 }
 
+function formatShortWeekday(date) {
+  return new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(date);
+}
+
 function formatFocusDuration(totalMinutes) {
   const safe = Math.max(0, Math.floor(totalMinutes));
   if (safe < 60) return `${safe} mnt`;
@@ -135,12 +139,13 @@ function readInitialTheme() {
   } catch {
     // Ignore storage read errors.
   }
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 const initialSettings = sanitizeSettings(readStorageJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS));
 
 const state = {
+  activeView: 'timer',
   theme: readInitialTheme(),
   settings: initialSettings,
   history: sanitizeHistory(readStorageJson(STORAGE_KEYS.history, {})),
@@ -158,6 +163,11 @@ const el = {
   themeMeta: document.querySelector('meta[name="theme-color"]'),
   themeToggle: document.getElementById('theme-toggle'),
   themeLabel: document.getElementById('theme-label'),
+  tabTimer: document.getElementById('tab-timer'),
+  tabDashboard: document.getElementById('tab-dashboard'),
+  panelTimer: document.getElementById('panel-timer'),
+  panelDashboard: document.getElementById('panel-dashboard'),
+  backToTimer: document.getElementById('back-to-timer'),
   modes: document.getElementById('modes'),
   statusPill: document.getElementById('status-pill'),
   status: document.getElementById('status'),
@@ -177,6 +187,11 @@ const el = {
   minutes: document.getElementById('minutes'),
   segments: document.getElementById('segments'),
   percentage: document.getElementById('percentage'),
+  totalDaysLabel: document.getElementById('total-days-label'),
+  totalSessions: document.getElementById('total-sessions'),
+  totalMinutes: document.getElementById('total-minutes'),
+  chartSubtitle: document.getElementById('chart-subtitle'),
+  weeklyChart: document.getElementById('weekly-chart'),
   historySummary: document.getElementById('history-summary'),
   historyList: document.getElementById('history-list'),
   historyToggle: document.getElementById('history-toggle'),
@@ -208,40 +223,61 @@ function getTodayEntry() {
 function getThemeColors() {
   const styles = window.getComputedStyle(document.documentElement);
   return {
-    grid: styles.getPropertyValue('--dial-grid').trim() || '#745e8a',
-    gridOpacity: styles.getPropertyValue('--dial-grid-opacity').trim() || '0.14',
-    corner: styles.getPropertyValue('--dial-corner').trim() || '#bdb0c9',
-    cornerOpacity: styles.getPropertyValue('--dial-corner-opacity').trim() || '0.35',
-    tick: styles.getPropertyValue('--dial-tick').trim() || '#c3b6cd',
-    track: styles.getPropertyValue('--dial-track').trim() || '#392c46',
-    ring: styles.getPropertyValue('--accent-ring').trim() || '#ff9ec7',
-    knobGlow: styles.getPropertyValue('--accent-glow').trim() || 'rgba(255, 158, 199, 0.24)',
-    knobCenter: styles.getPropertyValue('--dial-knob-center').trim() || '#faf4fe',
+    track: styles.getPropertyValue('--dial-track').trim() || '#d9e7f5',
+    ring: styles.getPropertyValue('--dial-ring').trim() || '#2b7cc4',
+    knobGlow: styles.getPropertyValue('--dial-knob-glow').trim() || 'rgba(124, 196, 250, 0.45)',
+    knobCenter: styles.getPropertyValue('--dial-knob-center').trim() || '#ffffff',
   };
 }
 
-function applyTheme(theme) {
-  state.theme = theme === 'light' ? 'light' : 'dark';
+function applyTheme(theme, persist = false) {
+  state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = state.theme;
-  try {
-    window.localStorage.setItem(STORAGE_KEYS.theme, state.theme);
-  } catch {
-    // Ignore storage write errors.
+  if (persist) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+    } catch {
+      // Ignore storage write errors.
+    }
   }
 
-  const isLight = state.theme === 'light';
-  el.themeToggle.setAttribute('aria-pressed', String(isLight));
-  el.themeToggle.setAttribute('aria-label', isLight ? 'Aktifkan mode gelap' : 'Aktifkan mode terang');
-  el.themeLabel.textContent = isLight ? 'Mode gelap' : 'Mode terang';
+  const isDark = state.theme === 'dark';
+  el.themeToggle.setAttribute('aria-pressed', String(isDark));
+  el.themeToggle.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+  el.themeLabel.textContent = isDark ? 'Mode terang' : 'Mode gelap';
   if (el.themeMeta) {
-    el.themeMeta.setAttribute('content', isLight ? '#f4f8ff' : '#0f0d15');
+    el.themeMeta.setAttribute('content', isDark ? '#131c28' : '#eef5fc');
   }
 
   renderDialArt();
 }
 
 function toggleTheme() {
-  applyTheme(state.theme === 'light' ? 'dark' : 'light');
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+}
+
+function switchView(view, focusTab = false) {
+  const next = view === 'dashboard' ? 'dashboard' : 'timer';
+  state.activeView = next;
+
+  const isTimer = next === 'timer';
+  el.tabTimer.setAttribute('aria-selected', String(isTimer));
+  el.tabTimer.setAttribute('tabindex', isTimer ? '0' : '-1');
+  el.tabDashboard.setAttribute('aria-selected', String(!isTimer));
+  el.tabDashboard.setAttribute('tabindex', !isTimer ? '0' : '-1');
+
+  el.panelTimer.classList.toggle('hidden', !isTimer);
+  el.panelDashboard.classList.toggle('hidden', isTimer);
+
+  if (focusTab) {
+    (isTimer ? el.tabTimer : el.tabDashboard).focus();
+  }
+
+  if (isTimer) {
+    renderDialArt();
+  } else {
+    renderDashboard();
+  }
 }
 
 function renderModes() {
@@ -259,15 +295,10 @@ function renderModes() {
 }
 
 function renderDialArt() {
-  const rect = el.dialArt.getBoundingClientRect();
-  const width = Math.max(260, Math.round(rect.width || 760));
-  const height = Math.max(220, Math.round(rect.height || 302));
-  const cx = width / 2;
-  const cy = height / 2;
-  const radius = Math.min(width, height) * 0.402;
-  const tickInner = radius + 8;
-  const tickCount = 48;
-  const gridStep = width >= 500 ? 32 : 24;
+  const size = 260;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = 112;
   const palette = getThemeColors();
 
   const fraction = state.totalSeconds > 0
@@ -280,52 +311,15 @@ function renderDialArt() {
   const knobX = cx + radius * Math.cos(angleRad);
   const knobY = cy + radius * Math.sin(angleRad);
 
-  const lines = [];
-  for (let x = gridStep; x < width; x += gridStep) {
-    lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="${palette.grid}" stroke-opacity="${palette.gridOpacity}" stroke-width="1"/>`);
-  }
-  for (let y = gridStep; y < height; y += gridStep) {
-    lines.push(`<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="${palette.grid}" stroke-opacity="${palette.gridOpacity}" stroke-width="1"/>`);
-  }
-
-  const ticks = [];
-  for (let i = 0; i < tickCount; i += 1) {
-    const isCardinal = i % 12 === 0;
-    const isMajor = i % 4 === 0;
-    const len = isCardinal ? 6 : isMajor ? 4.5 : 3;
-    const rad = ((i / tickCount) * 360 - 90) * (Math.PI / 180);
-    const x1 = cx + tickInner * Math.cos(rad);
-    const y1 = cy + tickInner * Math.sin(rad);
-    const x2 = cx + (tickInner + len) * Math.cos(rad);
-    const y2 = cy + (tickInner + len) * Math.sin(rad);
-    ticks.push(
-      `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${palette.tick}" stroke-opacity="${isCardinal ? '0.52' : '0.26'}" stroke-width="1" stroke-linecap="round"/>`
-    );
-  }
-
-  const pad = 16;
-  const arm = 12;
-  const corners = [
-    `M ${pad} ${pad + arm} V ${pad} H ${pad + arm}`,
-    `M ${width - pad - arm} ${pad} H ${width - pad} V ${pad + arm}`,
-    `M ${pad} ${height - pad - arm} V ${height - pad} H ${pad + arm}`,
-    `M ${width - pad - arm} ${height - pad} H ${width - pad} V ${height - pad - arm}`,
-  ]
-    .map((d) => `<path d="${d}" fill="none" stroke="${palette.corner}" stroke-opacity="${palette.cornerOpacity}" stroke-width="1"/>`)
-    .join('');
-
   el.dialArt.innerHTML = `
-    <svg class="dial-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g>${lines.join('')}</g>
-      <g>${corners}</g>
-      <g>${ticks.join('')}</g>
-      <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${palette.track}" stroke-width="5"/>
-      <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${palette.ring}" stroke-width="5" stroke-linecap="round"
+    <svg class="dial-svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${palette.track}" stroke-width="8"/>
+      <circle cx="${cx}" cy="${cy}" r="${radius}" stroke="${palette.ring}" stroke-width="8" stroke-linecap="round"
         stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"
         transform="rotate(-90 ${cx} ${cy})"/>
       ${fraction > 0 ? `
-        <circle cx="${knobX.toFixed(1)}" cy="${knobY.toFixed(1)}" r="9" fill="${palette.knobGlow}"/>
-        <circle cx="${knobX.toFixed(1)}" cy="${knobY.toFixed(1)}" r="4.5" fill="${palette.knobCenter}" stroke="${palette.ring}" stroke-width="2.5"/>
+        <circle cx="${knobX.toFixed(1)}" cy="${knobY.toFixed(1)}" r="10" fill="${palette.knobGlow}"/>
+        <circle cx="${knobX.toFixed(1)}" cy="${knobY.toFixed(1)}" r="5" fill="${palette.knobCenter}" stroke="${palette.ring}" stroke-width="2.5"/>
       ` : ''}
     </svg>
   `;
@@ -367,9 +361,9 @@ function renderTimer() {
   el.playIcon.classList.toggle('hidden', state.running);
 
   if (isDone && mode.id === 'focus' && state.justCompletedFocus) {
-    el.timerHint.textContent = `Sesi fokus ${state.settings.focusMinutes} menit sudah dicatat ke riwayat hari ini.`;
+    el.timerHint.textContent = `Sesi fokus ${state.settings.focusMinutes} menit sudah dicatat di Dashboard.`;
   } else if (mode.id === 'focus') {
-    el.timerHint.textContent = 'Sesi fokus yang selesai otomatis tercatat ke riwayat harian.';
+    el.timerHint.textContent = 'Sesi fokus yang selesai tercatat otomatis di Dashboard.';
   } else {
     el.timerHint.textContent = 'Waktu istirahat tidak dihitung sebagai sesi atau waktu fokus.';
   }
@@ -400,6 +394,82 @@ function renderProgress() {
     const seg = document.createElement('span');
     seg.className = i < filledCount ? 'segment is-filled' : 'segment';
     el.segments.appendChild(seg);
+  }
+}
+
+function renderSummaryTotals() {
+  const entries = Object.values(state.history);
+  const totalDays = entries.length;
+  let totalSessions = 0;
+  let totalMinutes = 0;
+  for (const item of entries) {
+    totalSessions += item.sessions;
+    totalMinutes += item.focusMinutes;
+  }
+
+  el.totalDaysLabel.textContent = `${totalDays} hari aktif tercatat`;
+  el.totalSessions.textContent = pad2(totalSessions);
+  el.totalMinutes.textContent = formatFocusDuration(totalMinutes);
+}
+
+function renderWeeklyChart() {
+  const todayKey = getDateKey();
+  const days = [];
+  let maxMinutes = 0;
+  let weekTotalMinutes = 0;
+
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = getDateKey(d);
+    const entry = state.history[key];
+    const minutes = entry ? entry.focusMinutes : 0;
+    weekTotalMinutes += minutes;
+    if (minutes > maxMinutes) maxMinutes = minutes;
+    days.push({
+      key,
+      label: key === todayKey ? 'Hari ini' : formatShortWeekday(d),
+      minutes,
+      isToday: key === todayKey,
+    });
+  }
+
+  el.chartSubtitle.textContent = weekTotalMinutes === 0
+    ? 'Belum ada sesi fokus tercatat dalam 7 hari terakhir.'
+    : `Total 7 hari terakhir: ${formatFocusDuration(weekTotalMinutes)}.`;
+  el.weeklyChart.setAttribute(
+    'aria-label',
+    weekTotalMinutes === 0
+      ? 'Grafik menit fokus 7 hari terakhir, belum ada data'
+      : `Grafik menit fokus 7 hari terakhir, total ${formatFocusDuration(weekTotalMinutes)}`
+  );
+
+  el.weeklyChart.innerHTML = '';
+  for (const day of days) {
+    const col = document.createElement('div');
+    col.className = day.isToday ? 'chart-col is-today' : 'chart-col';
+
+    const val = document.createElement('span');
+    val.className = 'chart-val';
+    val.textContent = day.minutes > 0 ? `${day.minutes}m` : '0';
+
+    const track = document.createElement('div');
+    track.className = 'chart-bar-track';
+
+    const fill = document.createElement('div');
+    fill.className = 'chart-bar-fill';
+    const pct = maxMinutes > 0 && day.minutes > 0
+      ? Math.max(8, Math.round((day.minutes / maxMinutes) * 100))
+      : 0;
+    fill.style.height = `${pct}%`;
+    track.appendChild(fill);
+
+    const lbl = document.createElement('span');
+    lbl.className = 'chart-label';
+    lbl.textContent = day.isToday ? 'Ini' : day.label;
+
+    col.append(val, track, lbl);
+    el.weeklyChart.appendChild(col);
   }
 }
 
@@ -485,11 +555,17 @@ function renderHistory() {
     : `Lihat semua (${totalDays} hari)`;
 }
 
+function renderDashboard() {
+  renderProgress();
+  renderSummaryTotals();
+  renderWeeklyChart();
+  renderHistory();
+}
+
 function renderAll() {
   renderModes();
-  renderProgress();
-  renderHistory();
   renderTimer();
+  renderDashboard();
 }
 
 function recordFocusCompletion(minutes) {
@@ -532,8 +608,7 @@ function handleSessionComplete() {
     state.justCompletedFocus = true;
   }
 
-  renderProgress();
-  renderHistory();
+  renderDashboard();
   renderTimer();
 }
 
@@ -588,7 +663,8 @@ function skipSession() {
 
   state.totalSeconds = getModeDurationSeconds(state.mode);
   state.remainingSeconds = state.totalSeconds;
-  renderAll();
+  renderModes();
+  renderTimer();
 }
 
 function openClearConfirm() {
@@ -607,8 +683,7 @@ function clearAllHistory() {
   state.showAllHistory = false;
   writeStorageJson(STORAGE_KEYS.history, state.history);
   closeClearConfirm();
-  renderProgress();
-  renderHistory();
+  renderDashboard();
   renderTimer();
 }
 
@@ -688,7 +763,27 @@ function handleSettingsSubmit(event) {
   renderAll();
 }
 
+// Events
 el.themeToggle.addEventListener('click', toggleTheme);
+el.tabTimer.addEventListener('click', () => switchView('timer'));
+el.tabDashboard.addEventListener('click', () => switchView('dashboard'));
+el.backToTimer.addEventListener('click', () => switchView('timer', true));
+
+[el.tabTimer, el.tabDashboard].forEach((tab) => {
+  tab.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      switchView(state.activeView === 'timer' ? 'dashboard' : 'timer', true);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      switchView('timer', true);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      switchView('dashboard', true);
+    }
+  });
+});
+
 el.toggle.addEventListener('click', toggleRunning);
 el.reset.addEventListener('click', resetTimer);
 el.skip.addEventListener('click', skipSession);
@@ -722,7 +817,7 @@ el.settingsDialog.addEventListener('click', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.code !== 'Space') return;
-  if (el.settingsDialog.open) return;
+  if (state.activeView !== 'timer' || el.settingsDialog.open) return;
   const tag = event.target?.tagName?.toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') {
     return;
@@ -731,8 +826,5 @@ document.addEventListener('keydown', (event) => {
   toggleRunning();
 });
 
-const dialResizeObserver = new ResizeObserver(() => renderDialArt());
-dialResizeObserver.observe(el.dialArt);
-
-applyTheme(state.theme);
+applyTheme(state.theme, false);
 renderAll();
